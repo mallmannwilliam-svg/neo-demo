@@ -1,5 +1,6 @@
 <meta charset="utf-8">
 <title>NEO · Protótipo v3</title>
+<meta name="claude:search" content="Protótipo navegável de um app de finanças pessoais para famílias, com Home, gastos, score, assistente, plano, crédito e marketplace. Inclui uma pílula discreta de pontos de atenção na Home e uma página de pontos priorizados com como resolver. Visual claro e escuro, cartões arredondados em verde.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -715,6 +716,42 @@ body.hide-vals .cents{display:none}
 .rb-c[data-chm]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (hover:hover){.rb-c[data-chm]:not(.on):hover i{filter:brightness(.93)}}
 @media (max-width:760px){.hm.v2 .rb-v{font-size:.66rem;letter-spacing:-.01em}.hm.v2 .rb-c.on .rb-v{padding:2px 5px}.hm.v2 .rb{gap:4px}}
+
+/* ===== Pontos de atenção (2026-12-07, inspirado na Decade) ===== */
+.pt-pill{display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;background:color-mix(in srgb,var(--ink) 5%,transparent);color:color-mix(in srgb,var(--ink) 82%,transparent);border-radius:999px;padding:5px 12px 5px 11px;font-size:.82rem;font-weight:500;cursor:pointer}
+.pt-pill:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.pt-pill .rd{width:7px;height:7px;border-radius:50%;background:var(--neg);flex:none}
+.pt-pill .chv{opacity:.6}
+.hm-head .pt-pill{align-self:center;margin-inline:auto}
+.pts{max-width:820px;display:flex;flex-direction:column;gap:14px}
+.card.pt-q{flex-direction:row;align-items:center;gap:14px;flex-wrap:wrap}
+.pts .lockwrap.is-locked{min-height:0}
+.pts .pt-b .lockwrap.is-locked{min-height:100px}
+.pt-q .grow{min-width:220px}
+.pt-q i{color:var(--muted)}
+.pt-list{display:flex;flex-direction:column;gap:10px}
+.pt{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:14px 16px}
+.pt.first{border-color:color-mix(in srgb,var(--neg) 45%,var(--line))}
+.pt-h{display:flex;align-items:flex-start;gap:12px;width:100%;border:0;background:none;padding:0;text-align:left;color:inherit;cursor:pointer}
+.pt-n{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);font-size:.78rem;font-weight:700}
+.pt.first .pt-n{background:var(--neg);color:#fff}
+.pt-h .grow{min-width:0}
+.pt-t{font-weight:600}
+.pt-s{color:var(--muted);font-size:.86rem;margin-top:2px}
+.pt-meta{display:flex;gap:8px;align-items:center;flex:none}
+.pt-age{color:var(--muted);font-size:.78rem}
+.pt-b{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.pt-prio{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:.84rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pt-prio .link{color:inherit;text-decoration:underline}
+.pt-how{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}
+.pt-how>div{background:var(--surface-2);border-radius:10px;padding:10px 12px;font-size:.86rem}
+.pt-how .lbl{display:block;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.pt-how .arr{background:none;display:grid;place-items:center;padding:0;color:var(--muted)}
+.pt-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pt-acts .sp{flex:1}
+.pt-res summary{cursor:pointer;color:var(--muted);font-weight:600;font-size:.88rem;padding:6px 0}
+.pt-res .pt{opacity:.75}
+@media (max-width:760px){.pt-how{grid-template-columns:1fr}.pt-how .arr{transform:rotate(90deg);padding:2px 0}.hm-head .pt-pill{margin-inline:0;order:3}.pt-meta .chip{display:none}}
 </style>
 
 <div class="app">
@@ -1034,7 +1071,7 @@ function vHome(){
     <p class="small t1 rb-det" style="font-weight:400"><b>${meses[selM][0]}:</b> entradas ${R(meses[selM][1])} · saídas ${R(meses[selM][2])} · ${res[selM]>=0?'sobrou':'faltou'} ${R(Math.abs(res[selM]))}<br><span class="muted">${selM===lastM?'Em outubro, os gastos ficaram 29% acima de setembro. ':''}Toque em outro mês para ver os valores dele.</span></p></div>`;
   const pend=trans.filter(t=>t.cat===null);
   const pendC=`<div class="card hc pstrip">${pend.length?`<span class="ps-t"><span class="chip brand">${pend.length}</span><b>Gastos aguardando categoria</b></span><div class="ps-l">${pend.slice(0,2).map(t=>`<div class="ps-i"><span class="t1"><b>${R(-t.v)}</b> · ${t.desc}</span><span class="opts">${t.sug.map(c=>`<button class="opt" type="button" data-cat="${t.id}|${c}">${c}</button>`).join('')}</span></div>`).join('')}</div><button class="btn ps-b" type="button" data-act="pend-open">${pend.length>2?`Ver todos (${pend.length})`:'Categorizar'}</button>`:`<span class="ps-t"><span class="chip pos">0</span><b>Tudo categorizado.</b></span><span class="small muted">Os próximos gastos sem categoria aparecem aqui e no WhatsApp.</span>`}</div>`;
-  const alertC=`<div class="card hc">${hd('Alertas')}<div class="fl">
+  const alertC=`<div class="card hc">${hd('Alertas','<button class="link" data-go="pontos">Ver pontos de atenção</button>')}<div class="fl">
     <div class="li"><span class="chip neg">Juros</span><span class="t1 grow" title="Cartão Alfa no rotativo: R$ 612,40 de juros em outubro">Rotativo do Alfa: R$ 612,40 em outubro</span><button class="link" data-go="credito">Analisar</button></div>
     <div class="li"><span class="chip warn">Tarifa</span><span class="t1 grow" title="Pacote de serviços do Banco Alfa custa R$ 514,80 por ano">Pacote do Alfa: R$ 514,80 por ano</span></div>
     <div class="li"><span class="chip warn">Aumento</span><span class="t1 grow" title="Energia 18% acima da média de 3 meses">Energia 18% acima da média</span></div>
@@ -1044,7 +1081,7 @@ function vHome(){
   const txLink=S.premium?`<button class="link" data-go="gastos" data-gtab="trans">Ver todas</button>`:'';
   const txC=`<div class="card hc">${hd('Movimentações',txLink)}<div class="fl">${trans.slice(0,5).map(t=>`<div class="li"><span class="grow"><span class="t1">${t.desc}</span><span class="small muted">${t.d} · ${t.conta}${S.premium?` · ${t.cat||'<span class="warn">sem categoria</span>'}`:''}</span></span><b class="${t.v>0?'pos':''}">${t.v>0?'+':''}${R(t.v)}</b></div>`).join('')}</div></div>`;
   return `
-  <div class="page-head hm-head"><div><h1>Boa tarde, João</h1><p>Sexta-feira, 6 de novembro de 2026</p></div>
+  <div class="page-head hm-head"><div><h1>Boa tarde, João</h1><p>Sexta-feira, 6 de novembro de 2026</p></div>${ptPill()}
     <button class="pf-strip right" type="button" data-act="pf-all"><span>Perfil da família</span><span class="prog"><b style="width:${done/PERFIL.length*100}%"></b></span><b>${done} de ${PERFIL.length}</b><span class="brand-t">${done<PERFIL.length?'Completar':'Ver'}</span></button></div>
   <div class="hm v2">
     <div class="hm-c a-pend">${lockS(pendC,'Categorias dos gastos no Premium')}</div>
@@ -1694,8 +1731,66 @@ function modalHtml(){
 }
 function closeModal(){S.modal=null;render()}
 
+
+/* ---------- PONTOS DE ATENÇÃO (2026-12-07, inspirado na Decade) ----------
+   Aviso na Home: o pop-up de gastos sem categoria abre uma vez por visita (Premium); se a pessoa fechar sem responder, a pílula continua no topo enquanto houver pendência.
+   Lista priorizada; cada ponto diz o que encontramos e como resolver (ação dentro da NEO, sem indicar investimento).
+   Grátis: vê a pílula e todos os títulos; o "Como resolver" só abre nos pontos de crédito (Liberta é grátis). */
+const PONTOS=[
+  {id:'rotativo',area:'Crédito',free:true,age:'2d',t:'Rotativo do cartão Alfa',s:'R$ 612,40 de juros só em outubro.',
+   why:'O rotativo é o crédito mais caro do mercado. Se a fatura de novembro também não for paga inteira, os juros voltam a crescer sobre o saldo.',
+   de:'Fatura do Alfa no rotativo: R$ 6.842,30 a vencer em 15/11',para:'Trocar o saldo por um crédito mais barato ou parcelar a fatura com juros menores',go:'credito',cta:'Ver opções no Crédito'},
+  {id:'carro',area:'Crédito',free:true,age:'5d',t:'Financiamento do carro pode estar acima da média',s:'A taxa do contrato pode estar acima da média do Banco Central para veículos.',
+   why:'Comparamos a taxa do contrato com a série do Banco Central para a mesma modalidade e data. Vale uma análise: se houver banco com taxa menor, a portabilidade reduz a parcela.',
+   de:'Parcela atual: R$ 1.486,27 por mês',para:'Analisar o contrato e cotar a portabilidade com outros bancos',go:'credito',cta:'Analisar no Crédito'},
+  {id:'reserva',area:'Plano',free:false,age:'1sem',t:'Reserva de emergência cobre 0,4 mês',s:'Um imprevisto hoje iria para o cartão ou o cheque especial.',
+   why:'A recomendação é ter de 3 a 6 meses de gastos guardados, com resgate imediato. No plano de vocês, a reserva vem antes dos outros objetivos.',
+   de:'Sobra média do mês: R$ 563,55',para:'Aporte automático no dia do salário, num CDB de liquidez diária ou na caixinha do banco (CDI)',go:'plano',cta:'Ver a reserva no Plano'},
+  {id:'seguro',area:'Proteção',free:false,age:'1sem',t:'Família sem seguro de vida informado',s:'Com um filho e financiamento, a renda de vocês não tem proteção.',
+   why:'Se faltar a renda de um dos dois, as parcelas e os gastos da casa continuam. Pode ser que vocês já tenham seguro pela empresa: nesse caso, é só informar no perfil.',
+   de:'Perfil da família: seguro de vida não informado',para:'Informar o seguro que já existe ou comparar opções no Marketplace',go:'marketplace',mkt:'vida',cta:'Comparar no Marketplace'},
+  {id:'tarifa',area:'Gastos',free:false,age:'2sem',t:'Pacote de tarifas do Alfa: R$ 514,80 por ano',s:'Vocês quase não usam os serviços do pacote.',
+   why:'Os bancos são obrigados a oferecer um pacote de serviços essenciais sem tarifa. Pelo uso dos últimos 3 meses, ele atenderia vocês.',
+   de:'Pacote atual: R$ 42,90 por mês',para:'Pedir ao Alfa a troca para os serviços essenciais gratuitos',go:'gastos',cta:'Ver as tarifas em Gastos'},
+  {id:'idiomas',area:'Gastos',free:false,age:'3d',t:'Assinatura do app de idiomas subiu 27%',s:'De R$ 29,90 para R$ 38,10 por mês, sem aviso.',
+   why:'Reajuste de assinatura passa despercebido. Se ninguém usa mais o app, a economia é de R$ 457,20 por ano.',
+   de:'App de idiomas: R$ 38,10 por mês',para:'Confirmar se a família ainda usa e cancelar ou trocar de plano',go:'gastos',gtab:'assinaturas',cta:'Ver as assinaturas'},
+  {id:'energia',area:'Gastos',free:false,age:'4d',t:'Energia 18% acima da média',s:'A conta de outubro veio acima da média de 3 meses.',
+   why:'Pode ser calor, um aparelho novo ou erro de leitura. Se continuar, são cerca de R$ 50 a mais por mês.',
+   de:'Energia: R$ 286 estimados para novembro',para:'Conferir a leitura do medidor e o consumo dos aparelhos',go:'gastos',cta:'Ver os gastos do mês'}
+];
+S.pts={};S.ptOpen=null;
+const ptState=id=>S.pts[id]||'open';
+function ptOpenList(){return PONTOS.filter(p=>ptState(p.id)==='open')}
+function ptCount(){return ptOpenList().length+(S.premium?trans.filter(t=>t.cat===null).length:0)}
+function ptPill(){const n=ptCount();if(!n) return '';return `<button class="pt-pill" type="button" data-go="pontos"><span class="rd" aria-hidden="true"></span>${n} ${n>1?'pontos':'ponto'} de atenção${CHEV_R}</button>`}
+function ptItem(p,i,first){
+  const open=S.ptOpen===p.id, st=ptState(p.id), canSee=S.premium||p.free;
+  const how=`<div class="pt-how"><div><span class="lbl">O que encontramos</span>${p.de}</div><div class="arr" aria-hidden="true">${CHEV_R}</div><div><span class="lbl">Como resolver</span>${p.para}</div></div>`;
+  const body=!open?'':`<div class="pt-b">
+    ${!first&&st==='open'&&ptOpenList()[0]?`<div class="pt-prio">Recomendamos começar pelo ponto 1: ${ptOpenList()[0].t}.<button class="link" type="button" data-pt="${ptOpenList()[0].id}">Ver ponto prioritário</button></div>`:''}
+    <p class="small" style="margin:0">${p.why}</p>
+    ${canSee?how:lockS(how,'Assine o Premium para ver como resolver')}
+    <div class="pt-acts">${canSee?`<button class="btn" type="button" data-go="${p.go}"${p.mkt?` data-mkt="${p.mkt}"`:''}${p.gtab?` data-gtab="${p.gtab}"`:''}>${p.cta}</button>`:''}<span class="sp"></span>
+      ${st==='done'?`<button class="btn sec" type="button" data-pts="${p.id}|open">Reabrir</button>`:`${st==='open'?`<button class="btn sec" type="button" data-pts="${p.id}|later">Lembrar depois</button>`:''}<button class="btn sec" type="button" data-pts="${p.id}|done">Marcar como resolvido</button>`}</div></div>`;
+  return `<div class="pt${first?' first':''}"><button class="pt-h" type="button" data-pt="${p.id}" aria-expanded="${open}"><span class="pt-n">${st==='done'?'✓':i+1}</span><span class="grow"><span class="pt-t">${p.t}</span><div class="pt-s">${p.s}</div></span><span class="pt-meta"><span class="chip">${p.area}</span>${st==='later'?'<span class="chip warn">Lembrete em 7 dias</span>':`<span class="pt-age">${p.age}</span>`}${first&&!open?'<span class="btn" style="padding:6px 12px;font-size:.8rem">Comece aqui</span>':''}${!canSee?`<span class="lk" style="width:14px;opacity:.6">${ICON.lock}</span>`:''}</span></button>${body}</div>`;
+}
+function vPontos(){
+  const open=ptOpenList(), later=PONTOS.filter(p=>ptState(p.id)==='later'), done=PONTOS.filter(p=>ptState(p.id)==='done');
+  const pend=trans.filter(t=>t.cat===null), ex=pend[0];
+  const q=S.premium?(pend.length?`<div class="card pt-q"><div class="grow"><b>Melhore suas análises a cada resposta</b><div class="small"><i>"O que foi o gasto de ${R(-ex.v)} em ${ex.desc}?"</i></div></div><span class="chip brand">${pend.length} ${pend.length>1?'perguntas':'pergunta'}</span><button class="btn" type="button" data-act="pend-open">Responder</button></div>`:'')
+    :lockS(`<div class="card pt-q"><div class="grow"><b>Melhore suas análises a cada resposta</b><div class="small"><i>"O que são os pagamentos mensais de R$ 450 para Maria S.?"</i></div></div><button class="btn" type="button">Responder</button></div>`,'Perguntas da NEO sobre seus gastos no Premium');
+  return `<div class="page-head"><div><button class="link" type="button" data-go="home">${CHEV_L} Home</button><h1>Pontos de atenção</h1><p>O que encontramos nas contas de vocês, do mais importante para o menos importante, e como resolver.</p></div></div>
+  <div class="pts">${q}
+    <div class="pt-list">${open.length?open.map((p,i)=>ptItem(p,i,i===0)).join(''):'<div class="card"><b>Nenhum ponto aberto.</b><p class="small muted">Quando a NEO encontrar algo novo nas contas, ele aparece aqui e na Home.</p></div>'}</div>
+    ${later.length?`<h2 style="font-size:1rem;margin:6px 0 0">Para lembrar depois</h2><div class="pt-list">${later.map((p,i)=>ptItem(p,open.length+i,false)).join('')}</div>`:''}
+    ${done.length?`<details class="pt-res"><summary>Resolvidos (${done.length})</summary><div class="pt-list">${done.map((p,i)=>ptItem(p,i,false)).join('')}</div></details>`:''}
+    <p class="small muted">Protótipo: os pontos e valores são fictícios. Na versão real, eles nascem do acompanhamento das contas conectadas e do perfil da família.</p>
+  </div>`;
+}
+
 /* ---------- render e eventos ---------- */
-const VIEWS={home:vHome,gastos:vGastos,score:vScore,assistente:vAssist,plano:vPlano,credito:vCredito,marketplace:vMarket};
+const VIEWS={pontos:vPontos,home:vHome,gastos:vGastos,score:vScore,assistente:vAssist,plano:vPlano,credito:vCredito,marketplace:vMarket};
 function render(){
   document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="nav-btn" type="button" data-go="${t.id}" ${S.tab===t.id?'aria-current="page"':''}>${ICON[t.icon]}<span class="lbl">${t.label}</span><span class="lbl-s">${t.sh}</span>${t.premium&&!S.premium?`<span class="lk">${ICON.lock}</span>`:''}</button>`).join('');
   document.getElementById('pl-free').setAttribute('aria-pressed',!S.premium);
@@ -1753,6 +1848,8 @@ document.addEventListener('click',e=>{
   if(ds.cat){const [id,c]=ds.cat.split('|');const t=trans.find(x=>x.id==id);t.cat=c;render();toast('Categoria salva: '+c+'. A pergunta no WhatsApp foi encerrada.');return}
   if(ds.seg){S.perfilSeguro=ds.seg;if(ds.seg!=='depois'){PERFIL.find(p=>p.id==='vida').f[0][1]=ds.seg;toast('Resposta registrada no perfil da família.')}render();return}
   if(ds.ask){ask(ds.ask);return}
+  if(ds.pt){S.ptOpen=S.ptOpen===ds.pt?null:ds.pt;render();return}
+  if(ds.pts){const [id,v]=ds.pts.split('|');S.pts[id]=v;S.ptOpen=null;render();toast(v==='done'?'Ponto marcado como resolvido.':v==='later'?'Combinado: lembramos de novo em 7 dias.':'Ponto reaberto.');return}
   const a=ds.act;
   if(a==='assinar'){S.modal={type:'premium'};render();return}
   if(a==='opiniao'){S.modal={type:'opiniao'};render();return}
